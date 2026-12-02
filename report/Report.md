@@ -24,16 +24,16 @@ The own matcher returns integer disparities, so the slanted ground shows as stai
 ## 4. Quantitative evaluation and uncertainty
 | config | runtime (s) | coverage % | MAE (px) | >2 px % (accepted) | >2 px % (rejected counted as errors) |
 |---|---|---|---|---|---|
-| own_sad_w5 | 0.040 | 99.9 | 1.23 | 7.7 | 7.8 |
+| own_sad_w5 | 0.035 | 99.9 | 1.23 | 7.7 | 7.8 |
 | own_sad_w11 | 0.037 | 99.8 | 0.89 | 5.5 | 5.7 |
 | own_sad_w21 | 0.037 | 99.3 | 0.68 | 4.1 | 4.7 |
-| own_ssd_w5 | 0.037 | 99.9 | 1.35 | 8.3 | 8.4 |
-| own_ssd_w11 | 0.039 | 99.8 | 1.00 | 6.0 | 6.2 |
-| own_sad_w11_lr | 0.078 | 94.2 | 0.51 | 2.6 | 8.2 |
-| own_sad_w11_lr_ratio_tex | 0.078 | 89.0 | 0.26 | 1.0 | 11.9 |
-| cv_bm_w5 | 0.006 | 84.9 | 1.13 | 6.3 | 20.5 |
+| own_ssd_w5 | 0.034 | 99.9 | 1.35 | 8.3 | 8.4 |
+| own_ssd_w11 | 0.038 | 99.8 | 1.00 | 6.0 | 6.2 |
+| own_sad_w11_lr | 0.074 | 94.2 | 0.51 | 2.6 | 8.2 |
+| own_sad_w11_lr_ratio_tex | 0.076 | 89.0 | 0.26 | 1.0 | 11.9 |
+| cv_bm_w5 | 0.003 | 84.9 | 1.13 | 6.3 | 20.5 |
 | cv_bm_w11 | 0.002 | 85.0 | 0.33 | 1.6 | 16.3 |
-| cv_sgbm_w5 | 0.004 | 93.3 | 0.32 | 1.7 | 8.2 |
+| cv_sgbm_w5 | 0.003 | 93.3 | 0.32 | 1.7 | 8.2 |
 | cv_sgbm_w11 | 0.004 | 93.4 | 0.35 | 1.6 | 8.1 |
 | cv_sgbm_w5_lr | 0.004 | 93.3 | 0.32 | 1.7 | 8.2 |
 
@@ -71,13 +71,13 @@ Source: Scharstein et al., *High-resolution stereo datasets with subpixel-accura
 
 | config | runtime (s) | coverage % | MAE (px) | >2 px % (accepted) | >2 px % (rejected = errors) |
 |---|---|---|---|---|---|
-| own_sad_w5 | 0.058 | 95.0 | 11.28 | 65.9 | 67.6 |
-| own_sad_w11 | 0.059 | 95.1 | 8.92 | 51.9 | 54.3 |
-| own_sad_w21 | 0.057 | 95.3 | 6.96 | 39.3 | 42.1 |
-| own_ssd_w5 | 0.058 | 95.6 | 10.51 | 61.2 | 62.9 |
-| own_ssd_w11 | 0.059 | 95.8 | 7.89 | 45.1 | 47.4 |
-| own_sad_w11_lr | 0.118 | 52.7 | 5.47 | 31.5 | 63.9 |
-| own_sad_w11_lr_ratio_tex | 0.119 | 22.6 | 2.42 | 11.9 | 80.1 |
+| own_sad_w5 | 0.056 | 95.0 | 11.28 | 65.9 | 67.6 |
+| own_sad_w11 | 0.056 | 95.1 | 8.92 | 51.9 | 54.3 |
+| own_sad_w21 | 0.055 | 95.3 | 6.96 | 39.3 | 42.1 |
+| own_ssd_w5 | 0.054 | 95.6 | 10.51 | 61.2 | 62.9 |
+| own_ssd_w11 | 0.056 | 95.8 | 7.89 | 45.1 | 47.4 |
+| own_sad_w11_lr | 0.115 | 52.7 | 5.47 | 31.5 | 63.9 |
+| own_sad_w11_lr_ratio_tex | 0.114 | 22.6 | 2.42 | 11.9 | 80.1 |
 | cv_bm_w5 | 0.003 | 69.3 | 2.02 | 10.7 | 38.2 |
 | cv_bm_w11 | 0.002 | 74.5 | 1.07 | 5.0 | 29.2 |
 | cv_sgbm_w5 | 0.005 | 87.0 | 0.83 | 4.0 | 16.4 |

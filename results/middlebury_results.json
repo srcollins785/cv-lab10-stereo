@@ -17,7 +17,7 @@
  "rows": [
   {
    "config": "own_sad_w5",
-   "runtime_s": 0.058,
+   "runtime_s": 0.056,
    "n_ref": 263903,
    "n_accepted": 250593,
    "coverage_pct": 94.95648022189971,
@@ -30,7 +30,7 @@
   },
   {
    "config": "own_sad_w11",
-   "runtime_s": 0.059,
+   "runtime_s": 0.056,
    "n_ref": 263903,
    "n_accepted": 250880,
    "coverage_pct": 95.0652323012622,
@@ -43,7 +43,7 @@
   },
   {
    "config": "own_sad_w21",
-   "runtime_s": 0.057,
+   "runtime_s": 0.055,
    "n_ref": 263903,
    "n_accepted": 251477,
    "coverage_pct": 95.29145178342043,
@@ -56,7 +56,7 @@
   },
   {
    "config": "own_ssd_w5",
-   "runtime_s": 0.058,
+   "runtime_s": 0.054,
    "n_ref": 263903,
    "n_accepted": 252168,
    "coverage_pct": 95.55329041352316,
@@ -69,7 +69,7 @@
   },
   {
    "config": "own_ssd_w11",
-   "runtime_s": 0.059,
+   "runtime_s": 0.056,
    "n_ref": 263903,
    "n_accepted": 252843,
    "coverage_pct": 95.80906620993319,
@@ -82,7 +82,7 @@
   },
   {
    "config": "own_sad_w11_lr",
-   "runtime_s": 0.118,
+   "runtime_s": 0.115,
    "n_ref": 263903,
    "n_accepted": 138964,
    "coverage_pct": 52.65722632937102,
@@ -95,7 +95,7 @@
   },
   {
    "config": "own_sad_w11_lr_ratio_tex",
-   "runtime_s": 0.119,
+   "runtime_s": 0.114,
    "n_ref": 263903,
    "n_accepted": 59619,
    "coverage_pct": 22.591255120252516,

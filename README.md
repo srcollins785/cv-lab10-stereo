@@ -25,9 +25,11 @@ before citing it as "publicly licensed", then:
 
 Images are resized to 640 px wide with f, cx, cy, doffs and disparity scaled together; baseline is read from `calib.txt` (mm → m).
 
+## Demo video
+[`demo/Lab10_Demo.mp4`](demo/Lab10_Demo.mp4) (2:58). Narrated with the macOS synthetic "Samantha" voice, not a human recording; frames are real captured output and the saved figures. Rebuild: `.venv/bin/python demo/build_demo_video.py` (needs ffmpeg; re-runs the pipeline).
+
 ## Layout
 `src/stereo3d/`: `synthetic.py`, `data.py`, `matchers.py`, `geometry.py`, `evaluate.py`. `PLAN.md` is the working plan.
 
 ## Still to do before submitting
-- Record the 2-3 min demo (script run, maps, rotating cloud) and put the link here: **Demo video: TBD**.
 - Create the GitHub repo and push (not done); AI-assistance disclosure is in the report.
