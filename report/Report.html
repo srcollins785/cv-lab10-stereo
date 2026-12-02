@@ -1,0 +1,318 @@
+<html><head><meta charset='utf-8'><style>body{font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:780px;margin:auto;font-size:10pt;line-height:1.4}
+table{border-collapse:collapse;margin:6px 0;font-size:8.5pt}td,th{border:1px solid #bbb;padding:2px 6px;text-align:left}
+img{max-width:100%}code{background:#f2f2f2;padding:0 3px}h1{font-size:18pt}h2{margin-top:16px;border-bottom:1px solid #ddd;font-size:13pt}</style></head><body><h1>Lab 10: Stereo disparity, depth and point cloud</h1>
+<p>Samuel Collins · Computer Vision · Clark Atlanta University</p>
+<p><strong>Scope statement.</strong> Sections 1-6 use a <strong>synthetic</strong> rectified pair that I generated (<code>src/stereo3d/synthetic.py</code>, seed 0); that is <strong>not</strong> real-scene validation. Section 7 adds one real Middlebury 2014 pair.</p>
+<h2>1. Data and geometry</h2>
+<p>Synthetic left/right pair, 640×400 px. Scene: seven labeled planes (far background, slanted ground, two textured boxes, a slanted textured wall, a <strong>textureless</strong> wall, and a <strong>repetitive-stripe</strong> wall, period 12 px). Each plane has disparity d(x,y)=ax+by+c; the right image is rendered by exact inverse mapping per plane with a z-buffer (largest disparity wins); disoccluded right pixels are filled with independent noise. Gaussian sensor noise σ=2 gray levels is added to both images.</p>
+<p>Camera: focal length <strong>f = 700 px</strong>, baseline <strong>B = 0.12 m</strong> (set by me, because the data is synthetic), principal point (320, 200) px, doffs = 0. Frame: left camera, X right, Y down, Z forward, meters. Reference disparity exists at every left pixel; <strong>occluded</strong> pixels are those whose match falls outside the right image or is overwritten by a nearer surface (14893 px = 5.8%). <strong>Evaluation mask (fixed for every configuration):</strong> reference-valid and non-occluded = 241107 px. No resizing was applied; <code>data.resize_pair</code> scales f, cx, cy, doffs and disparity together (unit-tested) for real data.</p>
+<p><img alt="pair" src="file:///Users/samuelcollins/Projects/Computer%20Vision/Assignment%2010/plots/synthetic_pair.png" /></p>
+<h2>2. Correspondence experiment</h2>
+<p>Own matcher (<code>matchers.block_match</code>): for each integer d in [0, 48] (horizontal only) compare left(x,y) with right(x−d,y), aggregate |difference| (SAD) or squared difference (SSD) over a w×w box, take the arg-min. Window sizes 5, 11, 21. Comparison: OpenCV StereoBM and SGBM (fixed-point output ÷16 converted before use). Optional filters: left-right consistency (|d_L − d_R| ≤ 1), uniqueness (best ≤ 0.9·second best) and a textureless-window rejection (local variance &lt; 25). Parameters and runtimes are in the table (single run, one CPU, wall clock).</p>
+<h2>3. Depth and reconstruction</h2>
+<p>Z = fB/(d+doffs); pixels with non-finite, zero or negative disparity, or rejected by a filter, are set to NaN <strong>before</strong> the division. Back-projection X=(u−cx)Z/f, Y=(v−cy)Z/f. Colored PLY with units in its header: <code>results/synthetic_own_sad_w11_lr.ply</code>.</p>
+<p><img alt="maps" src="file:///Users/samuelcollins/Projects/Computer%20Vision/Assignment%2010/plots/synthetic_maps.png" />
+<img alt="cloud" src="file:///Users/samuelcollins/Projects/Computer%20Vision/Assignment%2010/plots/synthetic_cloud.png" /></p>
+<p>The own matcher returns integer disparities, so the slanted ground shows as stair-steps (visible in the top-down view); that is quantization, not scene structure.</p>
+<h2>4. Quantitative evaluation and uncertainty</h2>
+<table>
+<thead>
+<tr>
+<th>config</th>
+<th>runtime (s)</th>
+<th>coverage %</th>
+<th>MAE (px)</th>
+<th>&gt;2 px % (accepted)</th>
+<th>&gt;2 px % (rejected counted as errors)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>own_sad_w5</td>
+<td>0.040</td>
+<td>99.9</td>
+<td>1.23</td>
+<td>7.7</td>
+<td>7.8</td>
+</tr>
+<tr>
+<td>own_sad_w11</td>
+<td>0.037</td>
+<td>99.8</td>
+<td>0.89</td>
+<td>5.5</td>
+<td>5.7</td>
+</tr>
+<tr>
+<td>own_sad_w21</td>
+<td>0.037</td>
+<td>99.3</td>
+<td>0.68</td>
+<td>4.1</td>
+<td>4.7</td>
+</tr>
+<tr>
+<td>own_ssd_w5</td>
+<td>0.037</td>
+<td>99.9</td>
+<td>1.35</td>
+<td>8.3</td>
+<td>8.4</td>
+</tr>
+<tr>
+<td>own_ssd_w11</td>
+<td>0.039</td>
+<td>99.8</td>
+<td>1.00</td>
+<td>6.0</td>
+<td>6.2</td>
+</tr>
+<tr>
+<td>own_sad_w11_lr</td>
+<td>0.078</td>
+<td>94.2</td>
+<td>0.51</td>
+<td>2.6</td>
+<td>8.2</td>
+</tr>
+<tr>
+<td>own_sad_w11_lr_ratio_tex</td>
+<td>0.078</td>
+<td>89.0</td>
+<td>0.26</td>
+<td>1.0</td>
+<td>11.9</td>
+</tr>
+<tr>
+<td>cv_bm_w5</td>
+<td>0.006</td>
+<td>84.9</td>
+<td>1.13</td>
+<td>6.3</td>
+<td>20.5</td>
+</tr>
+<tr>
+<td>cv_bm_w11</td>
+<td>0.002</td>
+<td>85.0</td>
+<td>0.33</td>
+<td>1.6</td>
+<td>16.3</td>
+</tr>
+<tr>
+<td>cv_sgbm_w5</td>
+<td>0.004</td>
+<td>93.3</td>
+<td>0.32</td>
+<td>1.7</td>
+<td>8.2</td>
+</tr>
+<tr>
+<td>cv_sgbm_w11</td>
+<td>0.004</td>
+<td>93.4</td>
+<td>0.35</td>
+<td>1.6</td>
+<td>8.1</td>
+</tr>
+<tr>
+<td>cv_sgbm_w5_lr</td>
+<td>0.004</td>
+<td>93.3</td>
+<td>0.32</td>
+<td>1.7</td>
+<td>8.2</td>
+</tr>
+</tbody>
+</table>
+<p>Coverage = accepted pixels / evaluation-mask pixels. MAE and the first &gt;2 px column use accepted pixels only; the last column counts every rejected pixel as an error, so no failure is hidden. Fixed <code>ndisp</code>=0..48 everywhere.</p>
+<p>Per-region MAE (px) / coverage:</p>
+<table>
+<thead>
+<tr>
+<th>region</th>
+<th>own SAD w5 MAE / cov</th>
+<th>own SAD w11 MAE / cov</th>
+<th>SGBM w5 MAE / cov</th>
+<th>SAD w11+LR+ratio+texture MAE / cov</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>background</td>
+<td>0.14 / 100.0%</td>
+<td>0.10 / 99.8%</td>
+<td>0.02 / 91.5%</td>
+<td>0.02 / 97.1%</td>
+</tr>
+<tr>
+<td>ground</td>
+<td>0.32 / 100.0%</td>
+<td>0.33 / 99.9%</td>
+<td>0.16 / 93.2%</td>
+<td>0.25 / 92.4%</td>
+</tr>
+<tr>
+<td>box_near</td>
+<td>0.21 / 100.0%</td>
+<td>0.30 / 100.0%</td>
+<td>0.27 / 100.0%</td>
+<td>0.16 / 98.6%</td>
+</tr>
+<tr>
+<td>box_mid</td>
+<td>0.14 / 100.0%</td>
+<td>0.13 / 100.0%</td>
+<td>0.09 / 99.7%</td>
+<td>0.06 / 98.3%</td>
+</tr>
+<tr>
+<td>slanted_wall</td>
+<td>0.62 / 100.0%</td>
+<td>0.75 / 100.0%</td>
+<td>0.47 / 99.6%</td>
+<td>0.51 / 91.5%</td>
+</tr>
+<tr>
+<td>flat_wall</td>
+<td>10.80 / 98.1%</td>
+<td>9.41 / 98.1%</td>
+<td>8.00 / 71.0%</td>
+<td>17.50 / 8.9%</td>
+</tr>
+<tr>
+<td>stripes</td>
+<td>10.33 / 100.0%</td>
+<td>5.68 / 100.0%</td>
+<td>0.11 / 98.7%</td>
+<td>2.45 / 41.5%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Accuracy/coverage tradeoff.</strong> Larger windows lower MAE (own SAD: 1.23 → 0.89 → 0.68 px for w=5, 11, 21) but blur depth boundaries; boundary-band MAE for w=11 is 2.69 px vs 0.76 px elsewhere. Adding the consistency, uniqueness and texture filters to w=11 cuts the &gt;2 px rate from 5.5% to 1.0% and MAE from 0.89 to 0.26 px, but coverage drops from 99.8% to 89.0%. When rejections count as errors the filtered run is <em>worse</em> (11.9% vs 5.7% for unfiltered w=11), so the filters trade wrong answers for no answers, not for correct ones.</p>
+<p><img alt="tradeoff" src="file:///Users/samuelcollins/Projects/Computer%20Vision/Assignment%2010/plots/synthetic_tradeoff.png" /></p>
+<p><strong>Hand calculation (f=800 px, B=0.12 m, fB = 96 m·px).</strong> d=24: Z = 96/24 = <strong>4.00 m</strong>. d=12: Z = 96/12 = <strong>8.00 m</strong>. One pixel of disparity error: at d=24, Z(23)=4.174 m (+0.174), Z(25)=3.840 m (−0.160); at d=12, Z(11)=8.727 m (+0.727), Z(13)=7.385 m (−0.615). From dZ ≈ Z²/(fB)·δd: 0.167 m at 4 m vs 0.667 m at 8 m. Depth error grows with the <strong>square</strong> of distance, so halving the disparity quadruples the error; distant scenes (small d) are the least reliable, and at d near 1 px the depth is essentially unbounded. (Reproduced in <code>tests/test_stereo.py</code>.)</p>
+<h2>5. Reflection (demo: see README for the video link)</h2>
+<ul>
+<li><strong>Success region:</strong> textured fronto-parallel surfaces (background, near and mid boxes): own SAD w=11 MAE 0.30 px and 0.10 px, almost full coverage. Enough texture, a unique match, no occlusion.</li>
+<li><strong>Failure:</strong> the textureless wall (own SAD w=5 MAE 10.80 px, 98% coverage, i.e. confidently wrong) and the repetitive stripes (w=5 MAE 10.33 px; SGBM fixes the stripes to 0.11 px because smoothness resolves the periodic ambiguity, but also fails on the flat wall at 8.00 px). Occluded strips beside each box have no valid match by construction and are excluded from the mask.</li>
+<li><strong>Justified improvement:</strong> reject low-texture windows and inconsistent matches. On the flat wall this lowers coverage to 8.9% (honest "don't know") and lowers the error on accepted pixels, but as section 4 shows it does not raise the number of correct pixels. The cost is coverage; hole filling or SGBM-style regularization would be the next step.</li>
+<li><strong>Passive stereo vs. other methods.</strong> Structured light projects a known pattern, which creates texture on the flat wall and breaks the repetition (it assumes a controlled projector/camera, limited range, little ambient light). Photometric stereo estimates surface normals from several lightings with a fixed camera, so it needs no correspondence (it assumes Lambertian reflectance, known lighting directions, and integration of normals gives only relative depth). Passive stereo assumes neither but needs texture, a calibrated baseline, and good lighting.</li>
+</ul>
+<h2>6. Limitations and disclosure</h2>
+<p>Synthetic data in sections 1-6: textures are random noise and the geometry is planar, which is easier than real scenes; the SGBM settings (P1/P2, uniqueness 10) are my choices, not tuned, and <code>cv_sgbm_w5_lr</code> (disp12MaxDiff=1) gave identical output to <code>cv_sgbm_w5</code> here, so I do not claim any effect of that flag. Runtimes are single runs on one laptop. Demo video must be recorded by me; none is included yet. Code written with assistance from Claude (Anthropic); OpenCV (StereoBM/SGBM, box filters), NumPy and matplotlib are the only borrowed components. Lecture connection: Utah course slides on rectification, correspondence and triangulation in <code>Starting Docs/</code>.</p>
+<h2>7. Real pair: Middlebury 2014 "Adirondack-perfect"</h2>
+<p>Source: Scharstein et al., <em>High-resolution stereo datasets with subpixel-accurate ground truth</em>, GCPR 2014, https://vision.middlebury.edu/stereo/data/scenes2014/ (downloaded Adirondack-perfect.zip, 102 MB). <strong>License/terms: I have not verified a formal open license; the site publishes the data for research use, so check its terms before redistributing. The images are not committed (<code>data/middlebury/</code> is git-ignored).</strong> Calibration from <code>calib.txt</code>: original f=4161.2 px, doffs=209.06 px, baseline 176.252 mm; resized from 2880×1988 to 640 px wide with f, cx, cy, doffs and disparity scaled by 0.222 (scaled f=924.7 px, B=0.1763 m, doffs=46.5 px, search range 0..64 px). Depth uses Z=fB/(d+doffs). Evaluation mask: finite GT disparity and not flagged occluded by a left-right check of disp0 vs disp1 (&gt;1 px disagreement), 263903 px, fixed for all rows.</p>
+<table>
+<thead>
+<tr>
+<th>config</th>
+<th>runtime (s)</th>
+<th>coverage %</th>
+<th>MAE (px)</th>
+<th>&gt;2 px % (accepted)</th>
+<th>&gt;2 px % (rejected = errors)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>own_sad_w5</td>
+<td>0.058</td>
+<td>95.0</td>
+<td>11.28</td>
+<td>65.9</td>
+<td>67.6</td>
+</tr>
+<tr>
+<td>own_sad_w11</td>
+<td>0.059</td>
+<td>95.1</td>
+<td>8.92</td>
+<td>51.9</td>
+<td>54.3</td>
+</tr>
+<tr>
+<td>own_sad_w21</td>
+<td>0.057</td>
+<td>95.3</td>
+<td>6.96</td>
+<td>39.3</td>
+<td>42.1</td>
+</tr>
+<tr>
+<td>own_ssd_w5</td>
+<td>0.058</td>
+<td>95.6</td>
+<td>10.51</td>
+<td>61.2</td>
+<td>62.9</td>
+</tr>
+<tr>
+<td>own_ssd_w11</td>
+<td>0.059</td>
+<td>95.8</td>
+<td>7.89</td>
+<td>45.1</td>
+<td>47.4</td>
+</tr>
+<tr>
+<td>own_sad_w11_lr</td>
+<td>0.118</td>
+<td>52.7</td>
+<td>5.47</td>
+<td>31.5</td>
+<td>63.9</td>
+</tr>
+<tr>
+<td>own_sad_w11_lr_ratio_tex</td>
+<td>0.119</td>
+<td>22.6</td>
+<td>2.42</td>
+<td>11.9</td>
+<td>80.1</td>
+</tr>
+<tr>
+<td>cv_bm_w5</td>
+<td>0.003</td>
+<td>69.3</td>
+<td>2.02</td>
+<td>10.7</td>
+<td>38.2</td>
+</tr>
+<tr>
+<td>cv_bm_w11</td>
+<td>0.002</td>
+<td>74.5</td>
+<td>1.07</td>
+<td>5.0</td>
+<td>29.2</td>
+</tr>
+<tr>
+<td>cv_sgbm_w5</td>
+<td>0.005</td>
+<td>87.0</td>
+<td>0.83</td>
+<td>4.0</td>
+<td>16.4</td>
+</tr>
+<tr>
+<td>cv_sgbm_w11</td>
+<td>0.005</td>
+<td>86.5</td>
+<td>1.05</td>
+<td>5.6</td>
+<td>18.4</td>
+</tr>
+<tr>
+<td>cv_sgbm_w5_lr</td>
+<td>0.005</td>
+<td>87.0</td>
+<td>0.83</td>
+<td>4.0</td>
+<td>16.4</td>
+</tr>
+</tbody>
+</table>
+<p>The own matcher is much worse on this real scene than on the synthetic one (w=11 SAD MAE 8.92 px vs 0.89 px): real surfaces are slanted and curved, have repeated and weakly textured regions, and cover a wider disparity range, so a fixed fronto-parallel window and a winner-take-all choice break. OpenCV SGBM (w=5) reaches MAE 0.83 px at 87.0% coverage. Rejecting pixels in the own matcher trades coverage (22.6%) for MAE (2.42 px), but with rejected pixels counted as errors it is the worst row (80.1%). The synthetic results therefore overstate how well the simple matcher transfers. Figures: <code>plots/middlebury_maps.png</code>, <code>plots/middlebury_cloud.png</code>, point cloud <code>results/middlebury_own_sad_w11_lr.ply</code>. Single scene, single run: this is one real-scene check, not a benchmark.</p>
+<p><img alt="real maps" src="file:///Users/samuelcollins/Projects/Computer%20Vision/Assignment%2010/plots/middlebury_maps.png" />
+<img alt="real cloud" src="file:///Users/samuelcollins/Projects/Computer%20Vision/Assignment%2010/plots/middlebury_cloud.png" /></p></body></html>
